@@ -1,0 +1,175 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Lista de Clientes</h1>
+    <button (click)="toggleCreateForm()" class="btn btn-primary" [disabled]="isLoading">
+      <i class="bi bi-plus-circle me-1"></i> Nuevo Cliente
+    </button>
+  </div>
+
+  <!-- Create/Edit Form -->
+  <div *ngIf="isCreating || isEditing" class="card mb-4 shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0"><i class="bi bi-person-plus me-2"></i>{{ isEditing ? 'Actualizar Cliente' : 'Nuevo Cliente' }}</h5>
+    </div>
+      <div class="card-body">
+        <form (ngSubmit)="onSubmit()" [formGroup]="clienteForm">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label for="nombre" class="form-label">Nombre</label>
+                <input type="text" id="nombre" formControlName="nombre" class="form-control" required>
+                <div *ngIf="clienteForm.get('nombre')?.invalid && (clienteForm.get('nombre')?.dirty || clienteForm.get('nombre')?.touched)" 
+                    class="text-danger">
+                  El nombre es requerido
+                </div>
+              </div>
+
+              <div class="form-group mb-3">
+                <label for="genero" class="form-label">Género</label>
+                <select id="genero" formControlName="genero" class="form-select" required>
+                  <option value="M">Masculino</option>
+                  <option value="F">Femenino</option>
+                  <option value="O">Otro</option>
+                </select>
+              </div>
+
+              <div class="form-group mb-3">
+                <label for="edad" class="form-label">Edad</label>
+                <input type="number" id="edad" formControlName="edad" class="form-control" required min="18">
+                <div *ngIf="clienteForm.get('edad')?.errors?.['min']" class="text-danger">
+                  La edad mínima es 18 años
+                </div>
+              </div>
+
+              <div class="form-group mb-3">
+                <label for="identificacion" class="form-label">Identificación</label>
+                <input type="text" id="identificacion" formControlName="identificacion" class="form-control" required>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group mb-3">
+                <label for="direccion" class="form-label">Dirección</label>
+                <input type="text" id="direccion" formControlName="direccion" class="form-control" required>
+              </div>
+
+              <div class="form-group mb-3">
+                <label for="telefono" class="form-label">Teléfono</label>
+                <input type="tel" id="telefono" formControlName="telefono" class="form-control" required>
+              </div>
+
+              <div class="form-group mb-3">
+                <label for="clienteId" class="form-label">ID de Cliente</label>
+                <input type="text" id="clienteId" formControlName="clienteId" class="form-control" required>
+              </div>
+
+              <div class="form-group mb-3">
+                <label for="contrasena" class="form-label">
+                  {{ isEditing ? 'Nueva Contraseña' : 'Contraseña' }}
+                  <span class="text-muted small" *ngIf="isEditing">(Dejar en blanco para no cambiar)</span>
+                </label>
+                <input type="password" id="contrasena" formControlName="contrasena" 
+                       class="form-control" [required]="!isEditing">
+                <div *ngIf="!isEditing && clienteForm.get('contrasena')?.errors?.['minlength']" class="text-danger">
+                  La contraseña debe tener al menos 6 caracteres
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-check form-switch mb-4">
+            <input type="checkbox" id="estado" formControlName="estado" class="form-check-input" role="switch">
+            <label for="estado" class="form-check-label">Activo</label>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <button type="button" (click)="isEditing ? onCancelEdit() : toggleCreateForm()" 
+                    class="btn btn-secondary">
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="clienteForm.invalid || isLoading">
+              <span *ngIf="!isLoading">
+                {{ isEditing ? 'Actualizar Cliente' : 'Guardar Cliente' }}
+              </span>
+              <span *ngIf="isLoading" class="spinner-border spinner-border-sm" role="status"></span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  <!-- Client Table -->
+  <div *ngIf="!isLoading && !error" class="card shadow-sm">
+    <div class="card-body p-0">
+      <div *ngIf="clientes.length === 0" class="alert alert-info m-4" role="alert">
+        <i class="bi bi-info-circle me-2"></i>No hay clientes registrados.
+      </div>
+
+      <div *ngIf="clientes.length > 0" class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Identificación</th>
+              <th>Género</th>
+              <th>Edad</th>
+              <th>Teléfono</th>
+              <th>Estado</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let cliente of clientes">
+              <td>{{ cliente.id }}</td>
+              <td>
+                <div class="d-flex align-items-center">
+                  <i class="bi bi-person-circle me-2"></i>
+                  {{ cliente.nombre }}
+                </div>
+              </td>
+              <td>{{ cliente.identificacion }}</td>
+              <td>{{ getGeneroDisplay(cliente.genero) }}</td>
+              <td>{{ cliente.edad }} años</td>
+              <td>{{ cliente.telefono }}</td>
+              <td>
+                <span class="badge" [ngClass]="cliente.estado ? 'bg-success' : 'bg-secondary'">
+                  {{ cliente.estado ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm" role="group">
+                  <button (click)="onEdit(cliente)" 
+                          class="btn btn-outline-primary"
+                          [disabled]="isCreating || isEditing"
+                          title="Editar">
+                    actualizar
+                  </button>
+                  <button (click)="onDelete(cliente.identificacion)" 
+                          class="btn btn-outline-danger" 
+                          [disabled]="isCreating || isEditing"
+                          title="Eliminar">
+                    eliminar
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mostrar carga o error -->
+    <div *ngIf="isLoading || error" class="my-5">
+      <div *ngIf="isLoading" class="text-center">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="mt-2">Cargando clientes...</p>
+      </div>
+      <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ error }}
+        <button type="button" class="btn-close" (click)="error = null" aria-label="Cerrar"></button>
+      </div>
+    </div>
+ 

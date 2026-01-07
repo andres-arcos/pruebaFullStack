@@ -1,0 +1,33 @@
+<div class="app-container">
+  <!-- Side Menu -->
+  <nav class="side-menu">
+    <div class="menu-header">
+      <h2>Menú</h2>
+    </div>
+    <ul class="menu-items">
+      <li>
+        <a routerLink="/clientes" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+          <span class="menu-icon">👥</span>
+          <span class="menu-text">Clientes</span>
+        </a>
+      </li>
+      <li>
+        <a routerLink="/cuentas" routerLinkActive="active">
+          <span class="menu-icon">💳</span>
+          <span class="menu-text">Cuentas</span>
+        </a>
+      </li>
+      <li>
+        <a routerLink="/movimientos" routerLinkActive="active">
+          <span class="menu-icon">💰</span>
+          <span class="menu-text">Movimientos</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

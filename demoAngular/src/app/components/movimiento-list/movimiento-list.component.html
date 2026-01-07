@@ -1,0 +1,210 @@
+<div class="container mt-4">
+  <h2>Movimientos</h2>
+  
+  <!-- Filtro por cliente y fechas -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label for="clienteId" class="form-label">ID del Cliente</label>
+          <div class="input-group">
+            <input 
+              type="number" 
+              class="form-control" 
+              id="clienteId" 
+              [(ngModel)]="clienteId" 
+              placeholder="Ingrese ID del cliente"
+              min="1"
+            >
+            <button 
+              class="btn btn-primary" 
+              (click)="loadMovimientos()"
+              [disabled]="!clienteId || isLoading"
+            >
+              <span *ngIf="isLoading" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+              {{ isLoading ? 'Cargando...' : 'Buscar' }}
+            </button>
+          </div>
+        </div>
+        
+        <div class="col-md-3">
+          <label for="fechaInicio" class="form-label">Fecha Inicio</label>
+          <input 
+            type="date" 
+            class="form-control" 
+            id="fechaInicio" 
+            [(ngModel)]="fechaInicio"
+            (change)="loadMovimientos()"
+            [disabled]="!clienteId || isLoading"
+          >
+        </div>
+        
+        <div class="col-md-3">
+          <label for="fechaFin" class="form-label">Fecha Fin</label>
+          <input 
+            type="date" 
+            class="form-control" 
+            id="fechaFin" 
+            [(ngModel)]="fechaFin"
+            (change)="loadMovimientos()"
+            [disabled]="!clienteId || isLoading"
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mensaje de error -->
+  <div *ngIf="error" class="alert alert-danger">
+    {{ error }}
+  </div>
+
+  <!-- Lista de cuentas y movimientos -->
+  <div *ngIf="reporte">
+    <h3>Cliente: {{ reporte.clienteNombre }}</h3>
+    
+    <div *ngFor="let cuenta of reporte.cuentas" class="mb-4">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Cuenta: {{ cuenta.numeroCuenta }}</h5>
+          <div class="d-flex gap-2 align-items-center">
+            <button 
+              class="btn btn-sm btn-outline-primary"
+              (click)="exportToPdf(cuenta)"
+              [disabled]="!cuenta.movimientos || cuenta.movimientos.length === 0 || isGeneratingPdf"
+            >
+              <span *ngIf="isGeneratingPdf && cuenta === activePdfAccount" class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+              {{ isGeneratingPdf && cuenta === activePdfAccount ? 'Generando...' : 'Exportar a PDF' }}
+            </button>
+            <span class="badge" [ngClass]="{'bg-success': cuenta.estado, 'bg-secondary': !cuenta.estado}">
+              {{ cuenta.estado ? 'Activa' : 'Inactiva' }}
+            </span>
+            <button 
+              class="btn btn-sm btn-outline-primary"
+              (click)="toggleCreateForm(cuenta.numeroCuenta)"
+              [disabled]="!cuenta.estado"
+            >
+              Nuevo Movimiento
+            </button>
+          </div>
+        </div>
+        
+        <div class="card-body">
+          <p>Saldo Inicial: {{ cuenta.saldoInicial | currency }}</p>
+          
+          <!-- Formulario de nuevo movimiento -->
+          <div *ngIf="showCreateForm && newMovimiento.numeroCuenta === cuenta.numeroCuenta" class="card mb-3">
+            <div class="card-body">
+              <h5 class="card-title">Nuevo Movimiento</h5>
+              
+              <form (ngSubmit)="onSubmit()" #movimientoForm="ngForm">
+                <div class="row g-3">
+                  <div class="col-md-3">
+                    <label for="tipo" class="form-label">Tipo</label>
+                    <select 
+                      class="form-select" 
+                      id="tipo" 
+                      [(ngModel)]="newMovimiento.tipo" 
+                      name="tipo" 
+                      required
+                    >
+                      <option value="DEPOSITO">Depósito</option>
+                      <option value="RETIRO">Retiro</option>
+                    </select>
+                  </div>
+                  
+                  <div class="col-md-3">
+                    <label for="valor" class="form-label">Valor</label>
+                    <input 
+                      type="number" 
+                      class="form-control" 
+                      id="valor" 
+                      [(ngModel)]="newMovimiento.valor" 
+                      name="valor" 
+                      min="0.01" 
+                      step="0.01" 
+                      required
+                    >
+                  </div>
+                  
+                  <div class="col-md-3">
+                    <label for="fecha" class="form-label">Fecha y Hora</label>
+                    <input 
+                      type="datetime-local" 
+                      class="form-control" 
+                      id="fecha" 
+                      [(ngModel)]="newMovimiento.fecha" 
+                      name="fecha" 
+                      required
+                    >
+                  </div>
+                  
+                  <div class="col-md-3 d-flex align-items-end">
+                    <button 
+                      type="submit" 
+                      class="btn btn-primary me-2"
+                      [disabled]="isSubmitting || !movimientoForm.form.valid"
+                    >
+                      <span *ngIf="isSubmitting" class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                      {{ isSubmitting ? 'Guardando...' : 'Guardar' }}
+                    </button>
+                    <button 
+                      type="button" 
+                      class="btn btn-outline-secondary" 
+                      (click)="toggleCreateForm()"
+                      [disabled]="isSubmitting"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+                
+                <div *ngIf="formError" class="alert alert-danger mt-3 mb-0">
+                  {{ formError }}
+                </div>
+              </form>
+            </div>
+          </div>
+          
+          <!-- Tabla de movimientos -->
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Tipo</th>
+                  <th>Valor</th>
+                  <th>Saldo</th>
+                  <th>Mensaje</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let movimiento of cuenta.movimientos">
+                  <td>{{ movimiento.fecha | date:'short' }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="movimiento.tipo === 'DEPOSITO' ? 'bg-success' : 'bg-danger'">
+                      {{ movimiento.tipo === 'DEPOSITO' ? 'Depósito' : 'Retiro' }}
+                    </span>
+                  </td>
+                  <td [ngClass]="movimiento.tipo === 'DEPOSITO' ? 'text-success' : 'text-danger'">
+                    {{ movimiento.tipo === 'DEPOSITO' ? '+' : '-' }}{{ movimiento.valor | currency }}
+                  </td>
+                  <td>{{ movimiento.saldo | currency }}</td>
+                  <td>{{ movimiento.mensaje || '-' }}</td>
+                </tr>
+                <tr *ngIf="!cuenta.movimientos || cuenta.movimientos.length === 0">
+                  <td colspan="5" class="text-center">No hay movimientos para mostrar</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Mensaje cuando no hay datos -->
+  <div *ngIf="!reporte && !isLoading" class="text-center text-muted mt-5">
+    <p>Ingrese un ID de cliente y haga clic en Buscar para ver los movimientos</p>
+  </div>
+</div>

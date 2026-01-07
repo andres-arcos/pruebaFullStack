@@ -1,0 +1,110 @@
+<div class="container">
+  <div class="header">
+    <h1>Lista de Cuentas</h1>
+  </div>
+  
+  <div class="search-container">
+    <div class="form-group">
+      <label for="clienteId">ID del Cliente</label>
+      <div class="input-group">
+        <input 
+          type="number" 
+          id="clienteId" 
+          [(ngModel)]="clienteId" 
+          (change)="onClienteIdChange()" 
+          min="1" 
+          placeholder="Ingrese el ID del cliente"
+          class="form-control"
+        >
+        <button 
+          *ngIf="clienteId && clienteId > 0" 
+          (click)="toggleCreateForm()" 
+          class="create-button"
+          [disabled]="isLoading"
+        >
+          {{ showCreateForm ? 'Cancelar' : 'Nueva Cuenta' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="error">
+    {{ error }}
+    <button *ngIf="clienteId" (click)="loadCuentas()" class="retry-button">Reintentar</button>
+  </div>
+
+  <!-- Formulario de creación de cuenta -->
+  <div *ngIf="showCreateForm && clienteId" class="create-form-container">
+    <h2>Nueva Cuenta</h2>
+    <form (ngSubmit)="onSubmit()" #cuentaForm="ngForm" class="client-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="numeroCuenta">Número de Cuenta *</label>
+          <input 
+            type="text" 
+            id="numeroCuenta" 
+            name="numeroCuenta" 
+            [(ngModel)]="newCuenta.numeroCuenta" 
+            required
+            pattern="[A-Za-z0-9]+"
+            title="Solo letras y números son permitidos"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="saldo">Saldo Inicial *</label>
+          <input 
+            type="number" 
+            id="saldo" 
+            name="saldo" 
+            [(ngModel)]="newCuenta.saldo" 
+            min="0" 
+            step="0.01"
+            required
+          >
+        </div>
+      </div>
+
+      <div *ngIf="formError" class="form-error">
+        {{ formError }}
+      </div>
+
+      <div class="form-actions">
+        <button type="button" (click)="toggleCreateForm()" [disabled]="isSubmitting">Cancelar</button>
+        <button type="submit" [disabled]="!cuentaForm.form.valid || isSubmitting">
+          {{ isSubmitting ? 'Guardando...' : 'Guardar Cuenta' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div *ngIf="isLoading" class="loading">Cargando cuentas...</div>
+
+  <div *ngIf="!isLoading && clienteId && clienteId > 0">
+    <div *ngIf="cuentas.length === 0 && !error" class="no-records">
+      No se encontraron cuentas para este cliente.
+    </div>
+
+    <div *ngIf="cuentas.length > 0" class="cuentas-grid">
+      <div *ngFor="let cuenta of cuentas" class="cuenta-card">
+        <div class="cuenta-header">
+          <h3>Cuenta: {{ cuenta.numeroCuenta }}</h3>
+          <span class="status-badge" [class.active]="cuenta.estado">
+            {{ cuenta.estado ? 'Activa' : 'Inactiva' }}
+          </span>
+        </div>
+        <div class="cuenta-details">
+          <p><strong>ID:</strong> {{ cuenta.id }}</p>
+          <p><strong>Cliente ID:</strong> {{ cuenta.clienteId }}</p>
+          <p class="balance">
+            <strong>Saldo:</strong> 
+            <span>{{ cuenta.saldo | currency:'USD':'symbol':'1.2-2' }}</span>
+          </p>
+          <p *ngIf="cuenta.fechaCreacion">
+            <strong>Fecha Creación:</strong> {{ cuenta.fechaCreacion | date:'medium' }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

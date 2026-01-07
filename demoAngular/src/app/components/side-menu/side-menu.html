@@ -1,0 +1,14 @@
+<nav class="menu">
+  <ul class="menu-list">
+    <li *ngFor="let item of menuItems">
+      <a 
+        [routerLink]="item.path" 
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <span class="material-icons">{{ item.icon }}</span>
+        <span class="menu-label">{{ item.label }}</span>
+      </a>
+    </li>
+  </ul>
+</nav>
