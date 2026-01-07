@@ -6,7 +6,21 @@ Este repositorio contiene una aplicación full-stack compuesta por:
 - **Frontend:** Angular 21 (servido con Nginx)
 - **Contenedorización:** Docker y Docker Compose
 
+Los test del backend son:
+
+com/desa/demo/service/impl/CuentaServiceImplTest.java
+com/desa/demo/service/impl/MovimientoServiceImplTest.java
+
+Los test del front son:
+src\app\services\movimiento.service.spec.ts
+src\app\services\cuenta.service.spec.ts
+src\app\services\cliente.service.spec.ts
+
 La solución completa se levanta con un solo comando, sin necesidad de instalar Java, Node o Angular localmente.
+
+Git Clone:
+git clone https://github.com/andres-arcos/pruebaFullStack.git
+ 
 
 ---
 
